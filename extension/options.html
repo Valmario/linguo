@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Linguo — opções</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; color: #111827; margin: 24px; max-width: 460px; }
+    h1 { font-size: 16px; margin: 0 0 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border: 1px solid #cfd4dc; border-radius: 8px; font: inherit; }
+    p { color: #6b7280; margin: 6px 0 14px; }
+    button { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1b3a8c; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    #status { margin-left: 10px; color: #166534; }
+  </style>
+</head>
+<body>
+  <h1>Linguo</h1>
+  <label for="base">Endereço do seu Linguo</label>
+  <input id="base" type="url" placeholder="http://127.0.0.1:5000" required>
+  <p>Use o endereço onde o Linguo está rodando, por exemplo https://linguo.seudominio.com.br.</p>
+  <button id="save">Salvar</button><span id="status" role="status"></span>
+  <script src="options.js"></script>
+</body>
+</html>

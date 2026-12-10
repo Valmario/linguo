@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Linguo",
+  "version": "1.0.0",
+  "description": "Traduza o texto selecionado ou a página atual com o Linguo.",
+  "permissions": ["contextMenus", "storage", "activeTab", "scripting"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "action": { "default_title": "Traduzir esta página com o Linguo" },
+  "commands": {
+    "translate-selection": {
+      "suggested_key": { "default": "Alt+Shift+T" },
+      "description": "Traduzir o texto selecionado"
+    }
+  },
+  "icons": { "16": "ext-16.png", "48": "ext-48.png", "128": "ext-128.png" }
+}

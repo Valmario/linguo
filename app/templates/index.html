@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="{{ app_name }} — tradução rápida e precisa entre dezenas de idiomas.">
+  <meta name="author" content="Valmário Lopes">
+  <title>{{ app_name }} · Tradutor</title>
+  <link rel="icon" href="{{ url_for('static', filename='assets/logo.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/apple-touch-icon.png') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#1b3a8c">
+  <link rel="preload" href="{{ url_for('static', filename='assets/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ version }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}?v={{ version }}"></script>
+</head>
+<body data-max-chars="{{ max_chars }}">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="/" aria-label="{{ app_name }}, página inicial">
+        <img src="{{ url_for('static', filename='assets/logo.svg') }}" alt="" width="28" height="28">
+        <span>{{ app_name }}</span>
+      </a>
+
+      <nav class="nav" aria-label="Seções">
+        <button class="nav__item" data-view="translate" aria-current="page"><i data-lucide="languages"></i><span>Tradutor</span></button>
+        <button class="nav__item" data-view="history"><i data-lucide="history"></i><span>Histórico</span></button>
+        <button class="nav__item" data-view="favorites"><i data-lucide="star"></i><span>Favoritos</span></button>
+        <button class="nav__item" data-view="settings"><i data-lucide="settings-2"></i><span>Configurações</span></button>
+      </nav>
+
+      <button class="icon-btn" id="theme-toggle" aria-label="Alternar tema" title="Alternar tema">
+        <i data-lucide="moon" class="only-light"></i><i data-lucide="sun" class="only-dark"></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+
+    <!-- TRADUTOR -->
+    <section class="view" id="view-translate" aria-labelledby="t-title">
+      <div class="view__head view__head--modes">
+        <h1 class="page-title" id="t-title">Tradutor</h1>
+        <div class="mode-tabs" role="tablist" aria-label="Tipo de tradução">
+          <button role="tab" id="tab-text" data-mode="text" aria-selected="true" aria-controls="mode-text"><i data-lucide="type"></i><span>Texto</span></button>
+          <button role="tab" id="tab-docs" data-mode="docs" aria-selected="false" aria-controls="mode-docs" tabindex="-1"><i data-lucide="file-text"></i><span>Documentos</span></button>
+          <button role="tab" id="tab-site" data-mode="site" aria-selected="false" aria-controls="mode-site" tabindex="-1"><i data-lucide="globe"></i><span>Sites</span></button>
+        </div>
+      </div>
+
+      <div class="translator" id="translator">
+        <div class="lang-bar">
+          <label class="select">
+            <span class="sr-only">Idioma de origem</span>
+            <select id="source-lang"><option value="auto">Detectar idioma</option></select>
+            <i data-lucide="chevron-down"></i>
+          </label>
+
+          <button class="icon-btn swap" id="swap-btn" aria-label="Inverter idiomas" title="Inverter idiomas (Alt+S)">
+            <i data-lucide="arrow-left-right"></i>
+          </button>
+
+          <label class="select">
+            <span class="sr-only">Idioma de destino</span>
+            <select id="target-lang"></select>
+            <i data-lucide="chevron-down"></i>
+          </label>
+        </div>
+
+        <div class="panes" id="mode-text" role="tabpanel" aria-labelledby="tab-text">
+          <div class="pane pane--source">
+            <label for="source-text" class="sr-only">Texto original</label>
+            <textarea id="source-text" placeholder="Digite ou cole o texto" spellcheck="true" autocomplete="off" maxlength="{{ max_chars }}"></textarea>
+            <button class="icon-btn clear-btn" id="clear-btn" aria-label="Limpar texto" title="Limpar" hidden><i data-lucide="x"></i></button>
+
+            <div class="pane__footer">
+              <div class="actions">
+                <button class="icon-btn" id="listen-source" aria-label="Ouvir texto original" title="Ouvir"><i data-lucide="volume-2"></i></button>
+                <button class="icon-btn" id="paste-btn" aria-label="Colar texto" title="Colar"><i data-lucide="clipboard-paste"></i></button>
+                <span class="detected" id="detected" hidden></span>
+              </div>
+              <div class="actions">
+                <span class="counter" id="counter" aria-live="polite">0 / {{ max_chars }}</span>
+                <button class="btn btn--primary" id="translate-btn" title="Traduzir (Ctrl+Enter)">Traduzir</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane pane--target" aria-busy="false" id="target-pane">
+            <div class="progress" aria-hidden="true"></div>
+            <div id="target-text" class="output" aria-live="polite" aria-label="Tradução" tabindex="0"><span class="placeholder">Tradução</span></div>
+            <div class="pane__footer">
+              <div class="actions">
+                <button class="icon-btn" id="listen-target" aria-label="Ouvir tradução" title="Ouvir (Alt+L)" disabled><i data-lucide="volume-2"></i></button>
+              </div>
+              <div class="actions">
+                <button class="icon-btn" id="fav-btn" aria-label="Favoritar tradução" aria-pressed="false" title="Favoritar (Alt+F)" disabled><i data-lucide="star"></i></button>
+                <button class="icon-btn" id="share-btn" aria-label="Compartilhar tradução" title="Compartilhar" disabled><i data-lucide="share-2"></i></button>
+                <button class="icon-btn" id="copy-btn" aria-label="Copiar tradução" title="Copiar (Alt+C)" disabled><i data-lucide="copy"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCUMENTOS -->
+        <div class="mode-panel" id="mode-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="doc-input" accept=".txt,.docx,.pdf,.epub,.html,.htm" class="sr-only">
+            <i data-lucide="upload"></i>
+            <span class="dropzone__title"><span class="no-touch">Arraste um arquivo ou <u>escolha no computador</u></span><span class="touch-only">Toque para <u>escolher um arquivo</u></span></span>
+            <span class="dropzone__hint" id="doc-hint">TXT, DOCX, PDF, EPUB ou HTML · até 10 MB</span>
+          </label>
+          <ul class="jobs" id="jobs" aria-live="polite"></ul>
+          <p class="note">PDFs saem em DOCX com o texto traduzido (o layout original não é reconstruído). Os arquivos traduzidos ficam disponíveis por 7 dias; o original é apagado assim que a tradução termina.</p>
+        </div>
+
+        <!-- SITES -->
+        <div class="mode-panel" id="mode-site" role="tabpanel" aria-labelledby="tab-site" hidden>
+          <form class="site-form" id="site-form">
+            <label class="url-field">
+              <i data-lucide="link"></i>
+              <span class="sr-only">Endereço da página</span>
+              <input type="url" id="site-url" placeholder="https://exemplo.com/artigo" inputmode="url" autocomplete="url" required>
+            </label>
+            <button class="btn btn--primary" id="site-btn" type="submit">Traduzir página</button>
+          </form>
+          <div class="site-result" id="site-result" aria-busy="false">
+            <div class="progress" aria-hidden="true"></div>
+            <div class="empty empty--inline" id="site-empty">
+              <i data-lucide="globe"></i>
+              <p class="empty__title">Traduza artigos, notícias e blogs</p>
+              <p class="empty__text">Cole o endereço da página. Redes sociais e páginas que exigem login não podem ser lidas; nesses casos, copie o texto do post e use a aba Texto.</p>
+            </div>
+            <article class="reader" id="reader" hidden>
+              <header class="reader__head">
+                <div>
+                  <h2 class="reader__title" id="reader-title"></h2>
+                  <a class="reader__source" id="reader-source" target="_blank" rel="noopener noreferrer"></a>
+                </div>
+                <div class="actions">
+                  <label class="toggle"><input type="checkbox" id="reader-original"><span>Mostrar original</span></label>
+                  <button class="icon-btn" id="reader-copy" type="button" aria-label="Copiar tradução da página" title="Copiar tradução"><i data-lucide="copy"></i></button>
+                </div>
+              </header>
+              <div class="reader__body" id="reader-body"></div>
+              <p class="note" id="reader-truncated" hidden>A página é longa: só o início foi traduzido.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="text-hint">Atalhos: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> traduz · <kbd>Alt</kbd> + <kbd>S</kbd> inverte idiomas</p>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section class="view" id="view-history" aria-labelledby="h-title" hidden>
+      <div class="view__head">
+        <h1 class="page-title" id="h-title">Histórico</h1>
+        <label class="search">
+          <i data-lucide="search"></i>
+          <span class="sr-only">Pesquisar no histórico</span>
+          <input type="search" id="history-search" placeholder="Pesquisar">
+        </label>
+      </div>
+      <ul class="list" id="history-list"></ul>
+      <button class="btn btn--ghost more" id="history-more" hidden>Carregar mais</button>
+      <div class="empty" id="history-empty" hidden>
+        <i data-lucide="history"></i>
+        <p class="empty__title">Nenhuma tradução por aqui</p>
+        <p class="empty__text" data-default="Suas traduções aparecem aqui automaticamente." data-search="Nada encontrado para essa pesquisa."></p>
+      </div>
+    </section>
+
+    <!-- FAVORITOS -->
+    <section class="view" id="view-favorites" aria-labelledby="f-title" hidden>
+      <div class="view__head">
+        <h1 class="page-title" id="f-title">Favoritos</h1>
+        <div class="view__tools">
+          <label class="select select--sm">
+            <span class="sr-only">Filtrar por idioma</span>
+            <select id="favorites-lang"><option value="">Todos os idiomas</option></select>
+            <i data-lucide="chevron-down"></i>
+          </label>
+          <label class="search">
+            <i data-lucide="search"></i>
+            <span class="sr-only">Pesquisar nos favoritos</span>
+            <input type="search" id="favorites-search" placeholder="Pesquisar">
+          </label>
+        </div>
+      </div>
+      <ul class="list" id="favorites-list"></ul>
+      <button class="btn btn--ghost more" id="favorites-more" hidden>Carregar mais</button>
+      <div class="empty" id="favorites-empty" hidden>
+        <i data-lucide="star"></i>
+        <p class="empty__title">Nenhum favorito ainda</p>
+        <p class="empty__text" data-default="Use a estrela em uma tradução para guardá-la aqui." data-search="Nada encontrado com esses filtros."></p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES -->
+    <section class="view" id="view-settings" aria-labelledby="s-title" hidden>
+      <h1 class="page-title" id="s-title">Configurações</h1>
+
+      <div class="settings">
+        <div class="setting">
+          <div><p class="setting__label">Tradução automática</p><p class="setting__desc">Traduz após uma pausa na digitação.</p></div>
+          <label class="switch"><input type="checkbox" id="opt-auto" checked><span class="sr-only">Tradução automática</span><span class="switch__track"></span></label>
+        </div>
+        <div class="setting">
+          <div><p class="setting__label">Salvar histórico</p><p class="setting__desc">Guarda as traduções neste navegador.</p></div>
+          <label class="switch"><input type="checkbox" id="opt-history" checked><span class="sr-only">Salvar histórico</span><span class="switch__track"></span></label>
+        </div>
+        <div class="setting">
+          <div><p class="setting__label">Tema</p></div>
+          <div class="segmented" role="radiogroup" aria-label="Tema">
+            <label><input type="radio" name="theme" value="light"><span>Claro</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>Escuro</span></label>
+            <label><input type="radio" name="theme" value="system" checked><span>Sistema</span></label>
+          </div>
+        </div>
+        <div class="setting">
+          <div><p class="setting__label">Velocidade da voz</p></div>
+          <input type="range" id="opt-rate" min="0.6" max="1.4" step="0.1" value="1" aria-label="Velocidade da voz">
+        </div>
+        <div class="setting setting--column">
+          <p class="setting__label">Atalhos de teclado</p>
+          <dl class="shortcuts">
+            <div><dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Traduzir</dd></div>
+            <div><dt><kbd>Alt</kbd> + <kbd>S</kbd></dt><dd>Inverter idiomas</dd></div>
+            <div><dt><kbd>Alt</kbd> + <kbd>C</kbd></dt><dd>Copiar tradução</dd></div>
+            <div><dt><kbd>Alt</kbd> + <kbd>L</kbd></dt><dd>Ouvir tradução</dd></div>
+            <div><dt><kbd>Alt</kbd> + <kbd>F</kbd></dt><dd>Favoritar</dd></div>
+            <div><dt><kbd>Alt</kbd> + <kbd>1</kbd>–<kbd>4</kbd></dt><dd>Trocar de seção</dd></div>
+          </dl>
+        </div>
+        <div class="setting">
+          <div><p class="setting__label">Apagar histórico</p><p class="setting__desc">Os favoritos são mantidos.</p></div>
+          <button class="btn btn--danger" id="clear-history">Apagar tudo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>{{ app_name }}</span>
+      <nav aria-label="Informações legais">
+        <button class="link" data-dialog="privacy-dialog">Política de privacidade</button>
+        <button class="link" data-dialog="terms-dialog">Termos de uso</button>
+      </nav>
+      <div class="credits">
+        <span class="credits__text">Desenvolvido por <strong>Valmário Lopes</strong></span>
+        <a class="icon-btn icon-btn--sm" href="https://github.com/Valmario" target="_blank" rel="noopener noreferrer" aria-label="GitHub de Valmário Lopes" title="GitHub"><i data-lucide="github"></i></a>
+        <a class="icon-btn icon-btn--sm" href="https://www.linkedin.com/in/valmariolopes" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Valmário Lopes" title="LinkedIn"><i data-lucide="linkedin"></i></a>
+        <span class="muted">v{{ version }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modelos e diálogos -->
+  <template id="item-template">
+    <li class="item">
+      <div class="item__meta">
+        <span class="item__langs"></span>
+        <time class="item__time"></time>
+      </div>
+      <div class="item__body">
+        <p class="item__source"></p>
+        <p class="item__target"></p>
+      </div>
+      <div class="item__actions">
+        <button class="icon-btn" data-action="open" aria-label="Abrir no tradutor" title="Abrir no tradutor"><i data-lucide="corner-up-left"></i></button>
+        <button class="icon-btn" data-action="copy" aria-label="Copiar tradução" title="Copiar"><i data-lucide="copy"></i></button>
+        <button class="icon-btn" data-action="favorite" aria-label="Favoritar" aria-pressed="false" title="Favoritar"><i data-lucide="star"></i></button>
+        <button class="icon-btn" data-action="delete" aria-label="Excluir" title="Excluir"><i data-lucide="trash-2"></i></button>
+      </div>
+    </li>
+  </template>
+
+  <template id="job-template">
+    <li class="job">
+      <span class="job__icon"><i data-lucide="file-text"></i></span>
+      <div class="job__main">
+        <p class="job__name"></p>
+        <p class="job__meta"></p>
+        <div class="job__bar" hidden><span></span></div>
+      </div>
+      <div class="job__actions">
+        <a class="btn btn--ghost btn--sm" data-action="download" hidden><i data-lucide="download"></i><span>Baixar</span></a>
+        <button class="icon-btn" data-action="delete" aria-label="Excluir" title="Excluir" hidden><i data-lucide="trash-2"></i></button>
+      </div>
+    </li>
+  </template>
+
+  <dialog id="confirm-dialog" class="dialog">
+    <form method="dialog">
+      <h2 class="dialog__title" id="confirm-title">Confirmar</h2>
+      <p class="dialog__text" id="confirm-text"></p>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" value="cancel">Cancelar</button>
+        <button class="btn btn--danger" value="ok" id="confirm-ok">Excluir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="privacy-dialog" class="dialog dialog--doc">
+    <form method="dialog">
+      <h2 class="dialog__title">Política de privacidade</h2>
+      <div class="dialog__text">
+        <p>Os textos enviados são processados pelo provedor de tradução configurado ({{ config.TRANSLATION_PROVIDER|capitalize }}) apenas para gerar a tradução.</p>
+        <p>O histórico e os favoritos ficam associados a um identificador anônimo guardado em um cookie deste navegador. Não coletamos nome, e-mail ou dados de conta.</p>
+        <p>Você pode apagar o histórico a qualquer momento em Configurações ou desativar o salvamento.</p>
+      </div>
+      <div class="dialog__actions"><button class="btn btn--primary" value="ok">Entendi</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="terms-dialog" class="dialog dialog--doc">
+    <form method="dialog">
+      <h2 class="dialog__title">Termos de uso</h2>
+      <div class="dialog__text">
+        <p>As traduções são automáticas e podem conter imprecisões. Revise conteúdos jurídicos, médicos ou contratuais com um profissional.</p>
+        <p>Não envie dados pessoais sensíveis. O uso está sujeito a limites de requisições para garantir a disponibilidade do serviço.</p>
+      </div>
+      <div class="dialog__actions"><button class="btn btn--primary" value="ok">Fechar</button></div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='assets/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}?v={{ version }}" type="module"></script>
+</body>
+</html>
