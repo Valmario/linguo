@@ -4,7 +4,7 @@ Tradutor multilíngue para a web que desenvolvi em Python com Flask. Ele traduz 
 
 ![Tela do tradutor no tema claro](docs/tradutor.png)
 
-[Assista à demonstração em vídeo (40 s)](docs/demonstracao.mp4)
+[Página do projeto](https://valmario.github.io/linguo/) · [Demonstração em vídeo (40 s)](docs/demonstracao.mp4)
 
 ## O que ele faz
 
