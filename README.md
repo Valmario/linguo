@@ -181,6 +181,17 @@ flask --app app db upgrade                           # aplica (o app também apl
 
 Um banco criado por uma versão anterior, sem migrações, é reconhecido na primeira inicialização e marcado como atualizado, sem perder dados.
 
+## Publicar no Render (plano gratuito)
+
+O arquivo `render.yaml` já descreve o serviço.
+
+1. Crie uma conta em render.com entrando com o GitHub.
+2. Em New, Blueprint, escolha o repositório `Valmario/linguo` e confirme.
+3. Quando o Render pedir, cole `GOOGLE_API_KEY` (ou `DEEPL_API_KEY` e troque `TRANSLATION_PROVIDER` para `deepl`). A `SECRET_KEY` é gerada sozinha.
+4. Ao terminar o deploy, o app fica em `https://linguo.onrender.com` (ou o nome que o Render atribuir).
+
+No plano gratuito o app dorme após 15 minutos sem acesso e leva cerca de 1 minuto para acordar. O disco é apagado a cada reinício, então histórico, favoritos e documentos somem. Para guardá-los, crie um PostgreSQL gratuito (por exemplo no Neon) e coloque o endereço em `DATABASE_URL`.
+
 ## Produção
 
 Rode com `gunicorn -w 1 --threads 8 "app:create_app()"` atrás de HTTPS e defina `SESSION_COOKIE_SECURE=1`. Com um único processo, o limite de requisições, o cache de idiomas e as traduções de documentos ficam consistentes, porque estão na memória desse processo. Para usar mais de um processo, aponte `RATELIMIT_STORAGE_URI` para um Redis e troque as traduções de documentos, que hoje rodam em threads do próprio app, por uma fila (RQ ou Celery) com armazenamento de arquivos compartilhado.

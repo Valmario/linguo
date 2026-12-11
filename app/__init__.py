@@ -10,6 +10,7 @@ from flask_migrate import Migrate, stamp, upgrade
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import event, inspect
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.exceptions import HTTPException
 
 from config import Config
@@ -25,6 +26,10 @@ def create_app(config=Config):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config)
     _check_secret_key(app)
+    if app.config["TRUSTED_PROXIES"]:
+        # Sem isso, atrás de um proxy todos os visitantes teriam o IP do proxy e dividiriam o mesmo limite.
+        n = app.config["TRUSTED_PROXIES"]
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n, x_host=n)
 
     os.makedirs(app.instance_path, exist_ok=True)
     _setup_logging(app)
